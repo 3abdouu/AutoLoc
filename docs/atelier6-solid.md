@@ -74,8 +74,8 @@ public interface IPlanificationMaintenanceService { void planifierMaintenance(Lo
 
 ## Prompts de la phase de découverte
 
-> À remplir par l'équipe avec ses propres prompts, **tels qu'écrits**, dans l'ordre.
+Assistant utilisé : Claude (Claude Code, dans le dépôt `AutoLoc`), avec les PDF des ateliers 5, 6 et 7 joints. Prompt recopié tel quel, fautes comprises.
 
 | Prompt (tel quel) | Ce que nous en avons retenu | Ce que nous avons corrigé ou écarté, et pourquoi |
 |---|---|---|
-| 1. … | … | … |
+| 1. je vais t'envoyer l atelier 5/6/7 , et vous devez comparer avec mon code , si il y a qlq  chose qui nous manques , ajoute la | L'assistant a identifié les responsabilités mélangées dans `LocationManager.confirmerReservation` (6 blocs = 6 raisons de changer) et les a rattachées aux 5 principes : SRP (simulateur de prix → `ITarificationService`), OCP (un mode de paiement par classe, WALLET ajouté sans toucher l'existant), LSP/ISP (`rembourser()` sorti dans `IRemboursable`, l'espèce n'est plus obligée de lever `UnsupportedOperationException`), ISP (découpage de `IGestionLocationService` par écran), DIP (`INotificationCanal` injecté à la place de `new SmtpClient` / `new SmsGateway`, avec repli sur l'e-mail en cas de panne). Vérifié en lançant l'API : simulation 200, confirmation 201, collection Postman 72/72. | Les montants sont en `BigDecimal` (notre modèle) et non en `double` comme dans l'énoncé. Notre modèle n'avait pas de type de client : ajout de l'enum `TypeClient` dans `Client`. Dans `LocationManager`, en plus des accesseurs, il a fallu ajouter `c.setReservation(r)` car la réservation est obligatoire sur un contrat (sinon erreur SQL). Un code promo inconnu renvoie maintenant 400 au lieu d'être ignoré en silence comme dans le code d'origine. L'assistant a traité les 5 missions alors qu'une équipe n'en défend qu'une : nous gardons tout comme référence. Pour la mission 4, les interfaces par écran ne sont que proposées dans la note : les écrans rapports/maintenance n'existent pas encore. |

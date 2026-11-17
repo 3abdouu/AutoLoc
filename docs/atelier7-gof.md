@@ -60,8 +60,8 @@ flowchart LR
 
 ## Prompts de la phase de découverte
 
-> À remplir par l'équipe avec ses propres prompts, **tels qu'écrits**, dans l'ordre.
+Assistant utilisé : Claude (Claude Code, dans le dépôt `AutoLoc`), avec les PDF des ateliers 5, 6 et 7 joints. Prompt recopié tel quel, fautes comprises.
 
 | Prompt (tel quel) | Ce que nous en avons retenu | Ce que nous avons corrigé ou écarté, et pourquoi |
 |---|---|---|
-| 1. … | … | … |
+| 1. je vais t'envoyer l atelier 5/6/7 , et vous devez comparer avec mon code , si il y a qlq  chose qui nous manques , ajoute la | Patron retenu pour chaque mission : M1 bean singleton **sans état** (le montant reste en variable locale) ; M2 bean `Clock` injecté (`autoloc.date-simulee` pour simuler le 15 août) + `ModePaiementFactory` alimentée par la `List<IModePaiementStrategy>` que Spring injecte ; M3 **Strategy** (`ICodePromo` : BIENVENUE, ETE10, RENTREE) ; M4 **Observer** (`ContratConfirmeEvent` publié par `ApplicationEventPublisher`, 4 `@EventListener`) ; M5 **Decorator** (`PaiementProcessorChronometre` avec `@Primary` + `@Qualifier("paiementProcessorImpl")`). Vérifié dans les logs : `[PAIEMENT] mode=WALLET montant=380.00 durée=0 ms`, puis audit, comptabilité, statistique, notification. | M1 : `@Scope("request")` est écarté comme correction principale (une instance par requête masque le problème au lieu de le corriger). M4 : on garde `@EventListener` synchrone dans la transaction ; `@TransactionalEventListener(AFTER_COMMIT)` est noté comme amélioration, pas mis en place. M5 : le cas `NoUniqueBeanDefinitionException` est expliqué, mais nous ne l'avons pas reproduit en enlevant `@Primary`. Le statisticien utilise un `AtomicLong`, sinon le compteur aurait exactement le bug de la mission 1. |
