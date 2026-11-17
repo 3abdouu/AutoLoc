@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/locations/confirmation?idReservation={{idReservationLoc}}&modePaiement=CARTE'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Déjà confirmée : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.be.a("string");
+      });

@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/locations/simulation?idReservation={{idReservationLoc}}&codePromo=ETE10'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Prix calculé sans créer de contrat", () => {
+        pm.response.to.have.status(200);
+        pm.expect(Number(pm.response.json().montant)).to.be.above(0);
+      });

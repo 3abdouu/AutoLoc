@@ -1,0 +1,15 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/locations/confirmation?idReservation={{idReservationLoc}}&modePaiement=WALLET&codePromo=BIENVENUE&canal=WHATSAPP'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Contrat créé avec un paiement WALLET", () => {
+        pm.response.to.have.status(201);
+        const c = pm.response.json();
+        pm.expect(c.paiements[0].modePaiement).to.eql("WALLET");
+        pm.expect(c.reservation.statut).to.eql("CONFIRMEE");
+      });
+      pm.collectionVariables.set("idContratLoc", pm.response.json().idContrat);

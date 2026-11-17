@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/locations/confirmation?idReservation=9999&modePaiement=CARTE'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Réservation inexistant(e) : 404", () => {
+        pm.response.to.have.status(404);
+        pm.expect(pm.response.json().statut).to.eql(404);
+      });

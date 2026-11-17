@@ -1,0 +1,4 @@
+$kind: collection
+name: '10 - Locations'
+order: 10000
+description: Ateliers 6-7 — simulateur de prix (tarification seule) puis confirmation (disponibilité, tarif, paiement, contrat, événement). Le dossier nettoie ses propres données.

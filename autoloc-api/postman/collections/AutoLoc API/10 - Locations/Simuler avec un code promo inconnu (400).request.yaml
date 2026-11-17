@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/locations/simulation?idReservation={{idReservationLoc}}&codePromo=INCONNU'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Code promo inconnu : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.be.a("string");
+      });
