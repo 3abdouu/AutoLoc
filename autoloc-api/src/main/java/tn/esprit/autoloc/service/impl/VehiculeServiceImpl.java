@@ -2,20 +2,29 @@ package tn.esprit.autoloc.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IEquipementRepository equipementRepository;
+    private final IAgenceRepository agenceRepository;
 
     @Override
+    @Transactional
     public Vehicule createVehicule(Vehicule vehicule) {
         Regles.sansIdentifiant(vehicule.getIdVehicule());
         valider(vehicule);
@@ -23,36 +32,95 @@ public class VehiculeServiceImpl implements IVehiculeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Vehicule getVehiculeById(Long idVehicule) {
         return vehiculeRepository.findById(idVehicule)
                 .orElseThrow(() -> new ResourceNotFoundException("Véhicule", idVehicule));
     }
 
     @Override
+    @Transactional
     public Vehicule updateVehicule(Long idVehicule, Vehicule vehicule) {
         Vehicule existant = getVehiculeById(idVehicule);
         valider(vehicule);
+        // attributs simples seulement : l'agence et les équipements se gèrent par
+        // transfererVehicule / affecterEquipement / desaffecterEquipement (Atelier 8)
         existant.setImmatriculation(vehicule.getImmatriculation());
         existant.setMarque(vehicule.getMarque());
         existant.setModele(vehicule.getModele());
         existant.setCategorie(vehicule.getCategorie());
         existant.setTarifJournalier(vehicule.getTarifJournalier());
         existant.setStatut(vehicule.getStatut());
-        existant.setAgence(vehicule.getAgence());
-        if (vehicule.getEquipements() != null && existant.getEquipements() != vehicule.getEquipements()) {
-            existant.setEquipements(vehicule.getEquipements());
-        }
         return vehiculeRepository.save(existant);
     }
 
     @Override
+    @Transactional
     public void deleteVehicule(Long idVehicule) {
         vehiculeRepository.delete(getVehiculeById(idVehicule));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Vehicule> getAllVehicules() {
         return vehiculeRepository.findAll();
+    }
+
+    // ---------------------------------------------------------------- Atelier 8
+
+    @Override
+    @Transactional
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = getVehiculeById(idVehicule);
+        Equipement equipement = trouverEquipement(idEquipement);
+        if (possede(vehicule, idEquipement)) {
+            throw new IllegalArgumentException("L'équipement " + idEquipement + " est déjà affecté au véhicule " + idVehicule);
+        }
+        vehicule.addEquipement(equipement); // INSERT INTO vehicule_equipement au commit
+        return vehicule;
+    }
+
+    @Override
+    @Transactional
+    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = getVehiculeById(idVehicule);
+        Equipement equipement = trouverEquipement(idEquipement);
+        if (!possede(vehicule, idEquipement)) {
+            throw new IllegalArgumentException("L'équipement " + idEquipement + " n'est pas affecté au véhicule " + idVehicule);
+        }
+        vehicule.removeEquipement(equipement); // DELETE FROM vehicule_equipement : l'équipement est conservé
+        return vehicule;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Equipement> getEquipements(Long idVehicule) {
+        return List.copyOf(getVehiculeById(idVehicule).getEquipements());
+    }
+
+    @Override
+    @Transactional
+    public Vehicule transfererVehicule(Long idVehicule, Long idAgenceCible) {
+        Vehicule vehicule = getVehiculeById(idVehicule);
+        Agence cible = agenceRepository.findById(idAgenceCible)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgenceCible));
+        if (vehicule.getAgence() != null && Objects.equals(vehicule.getAgence().getIdAgence(), idAgenceCible)) {
+            throw new IllegalArgumentException("Le véhicule " + idVehicule + " appartient déjà à l'agence " + idAgenceCible);
+        }
+        if (vehicule.getAgence() != null) {
+            vehicule.getAgence().removeVehicule(vehicule);
+        }
+        cible.addVehicule(vehicule); // un seul UPDATE vehicule SET agence_id = ? au commit
+        return vehicule;
+    }
+
+    private boolean possede(Vehicule vehicule, Long idEquipement) {
+        return vehicule.getEquipements().stream().anyMatch(e -> Objects.equals(e.getIdEquipement(), idEquipement));
+    }
+
+    private Equipement trouverEquipement(Long idEquipement) {
+        return equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement", idEquipement));
     }
 
     private void valider(Vehicule vehicule) {
@@ -62,6 +130,5 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Regles.obligatoire(vehicule.getCategorie(), "categorie");
         Regles.obligatoire(vehicule.getStatut(), "statut");
         Regles.positifOuNul(vehicule.getTarifJournalier(), "tarifJournalier");
-        Regles.obligatoire(vehicule.getAgence(), "agence");
     }
 }

@@ -1,0 +1,9 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/{{idAgence}}/vehicules/{{idVehicule2}}'
+order: 16600
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Refus explicite : 400", () => pm.response.to.have.status(400));

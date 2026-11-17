@@ -1,0 +1,9 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/vehicules/{{idVehicule}}/agence/{{idAgence2}}'
+order: 14000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Déjà dans cette agence : 400", () => pm.response.to.have.status(400));

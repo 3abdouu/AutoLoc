@@ -1,0 +1,9 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/vehicules/{{idVehicule2}}'
+order: 16700
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Véhicule supprimé", () => pm.response.to.have.status(204));

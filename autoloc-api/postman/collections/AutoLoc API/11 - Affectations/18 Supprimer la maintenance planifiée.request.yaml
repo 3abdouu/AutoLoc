@@ -1,0 +1,9 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/maintenances/{{idMaintenance2}}'
+order: 18000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Maintenance supprimée : 204", () => pm.response.to.have.status(204));

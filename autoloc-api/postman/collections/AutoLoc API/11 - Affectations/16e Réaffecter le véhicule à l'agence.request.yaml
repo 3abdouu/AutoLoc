@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/{{idAgence}}/vehicules/{{idVehicule2}}'
+order: 16500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Véhicule affecté", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().agence.idAgence).to.eql(Number(pm.collectionVariables.get("idAgence")));
+      });

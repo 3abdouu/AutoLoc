@@ -1,0 +1,9 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/contrats/{{idContrat8}}/paiements/{{idPaiement}}'
+order: 26000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Paiement d'un autre contrat : 400", () => pm.response.to.have.status(400));

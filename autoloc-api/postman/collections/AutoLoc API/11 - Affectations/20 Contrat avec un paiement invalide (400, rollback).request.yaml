@@ -1,0 +1,25 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/reservations/{{idReservation8}}/contrat'
+order: 20000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateSignature": "2027-07-01",
+      "montantTotal": 300.00,
+      "valide": true,
+      "paiements": [
+        { "montant": 100.00, "modePaiement": "CARTE" },
+        { "montant": -5.00, "modePaiement": "CARTE" },
+        { "montant": 100.00, "modePaiement": "CARTE" }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Paiement invalide : 400", () => pm.response.to.have.status(400));

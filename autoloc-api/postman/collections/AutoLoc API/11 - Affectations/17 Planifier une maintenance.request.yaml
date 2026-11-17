@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/vehicules/{{idVehicule}}/maintenances'
+order: 17000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateDebut": "2027-06-01",
+      "description": "Révision"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Maintenance planifiée", () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().vehicule.idVehicule).to.eql(Number(pm.collectionVariables.get("idVehicule")));
+      });
+      pm.collectionVariables.set("idMaintenance2", pm.response.json().idMaintenance);

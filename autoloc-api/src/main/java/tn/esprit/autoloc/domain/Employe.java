@@ -30,8 +30,9 @@ public class Employe {
     @Column(nullable = false, length = 20)
     private RoleEmploye role;
 
-    // Employe * --- 1 Agence (côté propriétaire : porte la FK agence_id)
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "agence_id", nullable = false)
+    // Employe * --- 0..1 Agence (côté propriétaire : porte la FK agence_id)
+    // Atelier 8 : nullable pour pouvoir désaffecter un employé sans le supprimer
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agence_id")
     private Agence agence;
 }

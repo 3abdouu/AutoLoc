@@ -45,4 +45,26 @@ public class Agence {
     @OneToMany(mappedBy = "agence")
     @JsonIgnore
     private List<Vehicule> vehicules = new ArrayList<>();
+
+    // ---- Atelier 8 : synchronisation des deux côtés (seul point d'écriture des listes) ----
+
+    public void addEmploye(Employe employe) {
+        employes.add(employe);
+        employe.setAgence(this);
+    }
+
+    public void removeEmploye(Employe employe) {
+        employes.remove(employe);
+        employe.setAgence(null);
+    }
+
+    public void addVehicule(Vehicule vehicule) {
+        vehicules.add(vehicule);
+        vehicule.setAgence(this);
+    }
+
+    public void removeVehicule(Vehicule vehicule) {
+        vehicules.remove(vehicule);
+        vehicule.setAgence(null);
+    }
 }

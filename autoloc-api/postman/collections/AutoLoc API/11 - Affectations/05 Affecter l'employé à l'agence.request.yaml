@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/{{idAgence}}/employes/{{idEmploye}}'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Employé affecté", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().agence.idAgence).to.eql(Number(pm.collectionVariables.get("idAgence")));
+      });

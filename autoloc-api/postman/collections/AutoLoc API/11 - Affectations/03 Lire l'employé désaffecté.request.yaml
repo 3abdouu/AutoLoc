@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/employes/{{idEmploye}}'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("L'employé existe toujours, sans agence", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().agence).to.eql(null);
+      });

@@ -47,4 +47,14 @@ public class Reservation {
     @OneToOne(mappedBy = "reservation")
     @JsonIgnore
     private Contrat contrat;
+
+    // Atelier 8 : OneToOne bidirectionnelle, les deux côtés sont mis à jour ensemble
+    public void etablirContrat(Contrat contrat) {
+        this.contrat = contrat;
+        contrat.setReservation(this);
+    }
+
+    public void retirerContrat() {
+        this.contrat = null;
+    }
 }

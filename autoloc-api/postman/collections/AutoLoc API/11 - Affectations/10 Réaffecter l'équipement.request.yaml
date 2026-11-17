@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/vehicules/{{idVehicule}}/equipements/{{idEquipement}}'
+order: 10000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Équipement affecté", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().equipements).to.have.lengthOf(1);
+      });

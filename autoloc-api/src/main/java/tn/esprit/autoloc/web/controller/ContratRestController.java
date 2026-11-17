@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.service.IContratService;
 
 import java.util.List;
@@ -93,5 +94,29 @@ public class ContratRestController {
         Contrat contrat = contratService.getContratById(idContrat);
         contrat.setValide(true);
         return contratService.updateContrat(idContrat, contrat);
+    }
+
+    // ---------------------------------------------------------------- Atelier 8
+
+    @Operation(summary = "Ajouter un paiement à un contrat")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Paiement ajouté (contrat renvoyé avec tous ses paiements)"),
+            @ApiResponse(responseCode = "400", description = "Paiement invalide (montant négatif, mode manquant, identifiant fourni)"),
+            @ApiResponse(responseCode = "404", description = "Contrat introuvable")})
+    @PostMapping("/{id}/paiements")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Contrat ajouterPaiement(@Parameter(description = "Identifiant du contrat") @PathVariable("id") Long idContrat,
+            @RequestBody Paiement paiement) {
+        return contratService.ajouterPaiement(idContrat, paiement);
+    }
+
+    @Operation(summary = "Retirer un paiement d'un contrat", description = "Composition : le paiement retiré est supprimé (orphanRemoval)")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "Paiement retiré et supprimé"),
+            @ApiResponse(responseCode = "400", description = "Le paiement n'appartient pas à ce contrat"),
+            @ApiResponse(responseCode = "404", description = "Contrat ou paiement introuvable")})
+    @DeleteMapping("/{id}/paiements/{idPaiement}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void retirerPaiement(@Parameter(description = "Identifiant du contrat") @PathVariable("id") Long idContrat,
+            @Parameter(description = "Identifiant du paiement") @PathVariable Long idPaiement) {
+        contratService.retirerPaiement(idContrat, idPaiement);
     }
 }

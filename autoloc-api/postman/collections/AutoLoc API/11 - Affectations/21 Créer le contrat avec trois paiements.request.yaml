@@ -1,0 +1,30 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/reservations/{{idReservation8}}/contrat'
+order: 21000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateSignature": "2027-07-01",
+      "montantTotal": 300.00,
+      "valide": true,
+      "paiements": [
+        { "montant": 100.00, "datePaiement": "2027-07-01", "modePaiement": "CARTE" },
+        { "montant": 100.00, "datePaiement": "2027-07-02", "modePaiement": "VIREMENT" },
+        { "montant": 100.00, "datePaiement": "2027-07-03", "modePaiement": "ESPECES" }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Contrat créé avec 3 paiements (donc rien n'était resté du rollback)", () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().paiements).to.have.lengthOf(3);
+      });
+      pm.collectionVariables.set("idContrat8", pm.response.json().idContrat);
+      pm.collectionVariables.set("idPaiement8", pm.response.json().paiements[0].idPaiement);

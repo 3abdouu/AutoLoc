@@ -2,10 +2,15 @@ package tn.esprit.autoloc.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.StatutReservation;
+import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IReservationService;
 
 import java.util.List;
@@ -15,11 +20,16 @@ import java.util.List;
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final IClientRepository clientRepository;
+    private final IVehiculeRepository vehiculeRepository;
 
     @Override
+    @Transactional
     public Reservation createReservation(Reservation reservation) {
         Regles.sansIdentifiant(reservation.getIdReservation());
         valider(reservation);
+        Regles.obligatoire(reservation.getClient(), "client");
+        Regles.obligatoire(reservation.getVehicule(), "vehicule");
         if (reservation.getStatut() == null) {
             reservation.setStatut(StatutReservation.EN_ATTENTE);
         }
@@ -27,40 +37,58 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Reservation getReservationById(Long idReservation) {
         return reservationRepository.findById(idReservation)
                 .orElseThrow(() -> new ResourceNotFoundException("Réservation", idReservation));
     }
 
     @Override
+    @Transactional
     public Reservation updateReservation(Long idReservation, Reservation reservation) {
         Reservation existante = getReservationById(idReservation);
         valider(reservation);
+        // attributs simples : le client et le véhicule d'une réservation ne changent pas
         existante.setDateDebut(reservation.getDateDebut());
         existante.setDateFin(reservation.getDateFin());
         if (reservation.getStatut() != null) {
             existante.setStatut(reservation.getStatut());
         }
-        existante.setClient(reservation.getClient());
-        existante.setVehicule(reservation.getVehicule());
         return reservationRepository.save(existante);
     }
 
     @Override
+    @Transactional
     public void deleteReservation(Long idReservation) {
         reservationRepository.delete(getReservationById(idReservation));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Reservation> getAllReservations() {
         return reservationRepository.findAll();
+    }
+
+    @Override
+    @Transactional
+    public Reservation creerReservation(Long idClient, Long idVehicule, Reservation reservation) {
+        Regles.sansIdentifiant(reservation.getIdReservation());
+        valider(reservation);
+        Client client = clientRepository.findById(idClient)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", idClient));
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule", idVehicule));
+        if (reservation.getStatut() == null) {
+            reservation.setStatut(StatutReservation.EN_ATTENTE);
+        }
+        client.addReservation(reservation);   // synchronise Client.reservations et Reservation.client
+        vehicule.addReservation(reservation); // synchronise Vehicule.reservations et Reservation.vehicule
+        return reservationRepository.save(reservation);
     }
 
     private void valider(Reservation reservation) {
         Regles.obligatoire(reservation.getDateDebut(), "dateDebut");
         Regles.obligatoire(reservation.getDateFin(), "dateFin");
         Regles.finApresDebut(reservation.getDateDebut(), reservation.getDateFin());
-        Regles.obligatoire(reservation.getClient(), "client");
-        Regles.obligatoire(reservation.getVehicule(), "vehicule");
     }
 }

@@ -1,0 +1,12 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/vehicules/{{idVehicule}}/equipements/{{idEquipement}}'
+order: 8000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Équipement retiré", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().equipements).to.have.lengthOf(0);
+      });

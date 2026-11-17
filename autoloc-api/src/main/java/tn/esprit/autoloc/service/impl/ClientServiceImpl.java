@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.TypeClient;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -18,6 +19,7 @@ public class ClientServiceImpl implements IClientService {
     private final IClientRepository clientRepository;
 
     @Override
+    @Transactional
     public Client createClient(Client client) {
         Regles.sansIdentifiant(client.getIdClient());
         valider(client);
@@ -31,12 +33,14 @@ public class ClientServiceImpl implements IClientService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Client getClientById(Long idClient) {
         return clientRepository.findById(idClient)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", idClient));
     }
 
     @Override
+    @Transactional
     public Client updateClient(Long idClient, Client client) {
         Client existant = getClientById(idClient);
         valider(client);
@@ -55,11 +59,13 @@ public class ClientServiceImpl implements IClientService {
     }
 
     @Override
+    @Transactional
     public void deleteClient(Long idClient) {
         clientRepository.delete(getClientById(idClient));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Client> getAllClients() {
         return clientRepository.findAll();
     }

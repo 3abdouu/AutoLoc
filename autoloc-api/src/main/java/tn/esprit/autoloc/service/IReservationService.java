@@ -15,4 +15,7 @@ public interface IReservationService {
     void deleteReservation(Long idReservation);
 
     List<Reservation> getAllReservations();
+
+    // Atelier 8 (complémentaire) : réservation pour un client et un véhicule donnés
+    Reservation creerReservation(Long idClient, Long idVehicule, Reservation reservation);
 }

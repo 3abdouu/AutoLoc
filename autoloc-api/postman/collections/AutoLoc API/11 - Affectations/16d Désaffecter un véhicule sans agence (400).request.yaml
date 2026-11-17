@@ -1,0 +1,9 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/agences/{{idAgence}}/vehicules/{{idVehicule2}}'
+order: 16400
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Lien inexistant : 400", () => pm.response.to.have.status(400));

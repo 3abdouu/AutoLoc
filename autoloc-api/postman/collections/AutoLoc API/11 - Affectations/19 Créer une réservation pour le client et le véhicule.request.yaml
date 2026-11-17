@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/reservations/client/{{idClient}}/vehicule/{{idVehicule}}'
+order: 19000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateDebut": "2027-07-01",
+      "dateFin": "2027-07-04"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Réservation créée", () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().statut).to.eql("EN_ATTENTE");
+      });
+      pm.collectionVariables.set("idReservation8", pm.response.json().idReservation);

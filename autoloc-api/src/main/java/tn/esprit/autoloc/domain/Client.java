@@ -52,4 +52,10 @@ public class Client {
     @OneToMany(mappedBy = "client")
     @JsonIgnore
     private List<Reservation> reservations = new ArrayList<>();
+
+    // Atelier 8 : synchronisation des deux côtés
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+        reservation.setClient(this);
+    }
 }

@@ -1,0 +1,9 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/9999/employes/{{idEmploye}}'
+order: 28000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Agence introuvable : 404", () => pm.response.to.have.status(404));

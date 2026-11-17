@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.StatutReservation;
+import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.service.IReservationService;
 
 import java.util.List;
@@ -31,6 +33,7 @@ import java.util.List;
 public class ReservationRestController {
 
     private final IReservationService reservationService;
+    private final IContratService contratService;
 
     @Operation(summary = "Lister toutes les réservations")
     @ApiResponse(responseCode = "200", description = "Liste des réservations")
@@ -96,5 +99,31 @@ public class ReservationRestController {
         Reservation reservation = reservationService.getReservationById(idReservation);
         reservation.setStatut(statut);
         return reservationService.updateReservation(idReservation, reservation);
+    }
+
+    // ---------------------------------------------------------------- Atelier 8
+
+    @Operation(summary = "Établir le contrat d'une réservation (avec ses paiements)",
+            description = "Les paiements du corps sont créés en cascade, dans la même transaction : un paiement invalide annule tout")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Contrat créé avec ses paiements"),
+            @ApiResponse(responseCode = "400", description = "La réservation a déjà un contrat, ou contrat/paiement invalide (rien n'est enregistré)"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable")})
+    @PostMapping("/{id}/contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Contrat creerContrat(@Parameter(description = "Identifiant de la réservation") @PathVariable("id") Long idReservation,
+            @RequestBody Contrat contrat) {
+        return contratService.creerContrat(idReservation, contrat);
+    }
+
+    @Operation(summary = "Créer une réservation pour un client et un véhicule donnés")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Réservation créée"),
+            @ApiResponse(responseCode = "400", description = "Dates manquantes ou date de fin antérieure"),
+            @ApiResponse(responseCode = "404", description = "Client ou véhicule introuvable")})
+    @PostMapping("/client/{idClient}/vehicule/{idVehicule}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Reservation creerReservation(@Parameter(description = "Identifiant du client") @PathVariable Long idClient,
+            @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule,
+            @RequestBody Reservation reservation) {
+        return reservationService.creerReservation(idClient, idVehicule, reservation);
     }
 }

@@ -1,0 +1,9 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/reservations/{{idReservation8}}'
+order: 30000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Réservation supprimée : 204", () => pm.response.to.have.status(204));

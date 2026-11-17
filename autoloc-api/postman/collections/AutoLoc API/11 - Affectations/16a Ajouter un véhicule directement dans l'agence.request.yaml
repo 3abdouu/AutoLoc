@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/{{idAgence}}/vehicules'
+order: 16100
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "immatriculation": "{{$randomInt}} TUN {{$randomInt}}",
+      "marque": "Renault",
+      "modele": "Clio",
+      "categorie": "CITADINE",
+      "tarifJournalier": 70.00,
+      "statut": "DISPONIBLE"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Véhicule créé et affecté en un appel", () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().agence.idAgence).to.eql(Number(pm.collectionVariables.get("idAgence")));
+      });
+      pm.collectionVariables.set("idVehicule2", pm.response.json().idVehicule);

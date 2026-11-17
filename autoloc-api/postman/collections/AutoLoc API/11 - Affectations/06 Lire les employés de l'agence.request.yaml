@@ -1,0 +1,13 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/agences/{{idAgence}}/employes'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Le lien apparaît côté agence", () => {
+        pm.response.to.have.status(200);
+        const ids = pm.response.json().map(e => e.idEmploye);
+        pm.expect(ids).to.include(Number(pm.collectionVariables.get("idEmploye")));
+      });

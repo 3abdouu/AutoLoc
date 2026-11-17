@@ -1,0 +1,12 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/agences/{{idAgence}}/employes/{{idEmploye}}'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Employé désaffecté, agence = null", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().agence).to.eql(null);
+      });

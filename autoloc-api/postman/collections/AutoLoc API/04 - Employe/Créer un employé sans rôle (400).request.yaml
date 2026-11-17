@@ -11,13 +11,13 @@ body:
     {
       "nom": "Trabelsi",
       "prenom": "Sana",
-      "role": "AGENT"
+      "agence": { "idAgence": {{idAgence}} }
     }
 scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Créer un employé sans agence : 400", () => {
+      pm.test("Employé sans rôle : 400", () => {
         pm.response.to.have.status(400);
-        pm.expect(pm.response.json().message).to.be.a("string");
+        pm.expect(pm.response.json().message).to.include("role");
       });

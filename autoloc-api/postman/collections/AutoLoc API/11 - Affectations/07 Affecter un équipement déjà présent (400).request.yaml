@@ -1,0 +1,9 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/vehicules/{{idVehicule}}/equipements/{{idEquipement}}'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Équipement déjà affecté : 400", () => pm.response.to.have.status(400));

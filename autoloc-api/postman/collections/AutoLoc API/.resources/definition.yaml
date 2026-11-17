@@ -1,7 +1,7 @@
 $kind: collection
 name: AutoLoc API
 description: |-
-  CRUD des 9 entités avec les codes REST (201 à la création, 204 à la suppression), un cas 404 et un cas 400 par dossier, Paiement en lecture seule (405), cascade Contrat -> Paiement, puis simulateur et confirmation des Ateliers 6-7. Lancer la collection dans l'ordre : le dernier dossier supprime tout en ordre inverse.
+  CRUD des 9 entités avec les codes REST (201 à la création, 204 à la suppression), un cas 404 et un cas 400 par dossier, Paiement en lecture seule (405), cascade Contrat -> Paiement, simulateur et confirmation des Ateliers 6-7, puis affectations/désaffectations et cascade de l'Atelier 8. Lancer la collection dans l'ordre : le dernier dossier supprime tout en ordre inverse.
 variables:
   - key: base_url
     value: 'http://localhost:8081/api'
@@ -38,3 +38,21 @@ variables:
   - key: idContratLoc
     value: '1'
     description: Rempli par "10 - Locations / Confirmer par WALLET"
+  - key: idAgence2
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"
+  - key: idMaintenance2
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"
+  - key: idReservation8
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"
+  - key: idContrat8
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"
+  - key: idPaiement8
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"
+  - key: idVehicule2
+    value: '1'
+    description: Rempli par le dossier "11 - Affectations"

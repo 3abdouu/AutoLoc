@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/vehicules/{{idVehicule}}/equipements'
+order: 11000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("1 équipement", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.have.lengthOf(1);
+      });

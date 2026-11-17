@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/contrats/{{idContrat8}}/paiements'
+order: 23000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "montant": 50.00,
+      "datePaiement": "2027-07-04",
+      "modePaiement": "WALLET"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("4 paiements", () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().paiements).to.have.lengthOf(4);
+      });

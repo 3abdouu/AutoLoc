@@ -20,8 +20,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestHeader;
 import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.math.BigDecimal;
@@ -34,6 +37,7 @@ import java.util.List;
 public class VehiculeRestController {
 
     private final IVehiculeService vehiculeService;
+    private final IMaintenanceService maintenanceService;
 
     @Operation(summary = "Lister tous les véhicules")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules")
@@ -129,5 +133,56 @@ public class VehiculeRestController {
     @GetMapping("/info")
     public String info(@RequestHeader(value = "User-Agent", required = false) String userAgent) {
         return "Nombre de véhicules : " + vehiculeService.getAllVehicules().size() + " (client : " + userAgent + ")";
+    }
+
+    // ---------------------------------------------------------------- Atelier 8
+
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Équipement affecté (ligne ajoutée dans vehicule_equipement)"),
+            @ApiResponse(responseCode = "400", description = "Équipement déjà affecté à ce véhicule"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")})
+    @PostMapping("/{id}/equipements/{idEquipement}")
+    public Vehicule affecterEquipement(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @Parameter(description = "Identifiant de l'équipement") @PathVariable Long idEquipement) {
+        return vehiculeService.affecterEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Retirer un équipement d'un véhicule", description = "Supprime le lien, pas l'équipement")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Équipement retiré (ligne supprimée de vehicule_equipement)"),
+            @ApiResponse(responseCode = "400", description = "Équipement non affecté à ce véhicule"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")})
+    @DeleteMapping("/{id}/equipements/{idEquipement}")
+    public Vehicule desaffecterEquipement(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @Parameter(description = "Identifiant de l'équipement") @PathVariable Long idEquipement) {
+        return vehiculeService.desaffecterEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Lister les équipements d'un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Équipements du véhicule"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
+    @GetMapping("/{id}/equipements")
+    public List<Equipement> getEquipements(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule) {
+        return vehiculeService.getEquipements(idVehicule);
+    }
+
+    @Operation(summary = "Transférer un véhicule vers une autre agence")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Véhicule transféré"),
+            @ApiResponse(responseCode = "400", description = "Le véhicule appartient déjà à cette agence"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou agence introuvable")})
+    @PutMapping("/{id}/agence/{idAgence}")
+    public Vehicule transfererVehicule(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @Parameter(description = "Identifiant de l'agence cible") @PathVariable Long idAgence) {
+        return vehiculeService.transfererVehicule(idVehicule, idAgence);
+    }
+
+    @Operation(summary = "Planifier une maintenance pour un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Maintenance planifiée"),
+            @ApiResponse(responseCode = "400", description = "Date de début manquante ou date de fin antérieure"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
+    @PostMapping("/{id}/maintenances")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Maintenance planifierMaintenance(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @RequestBody Maintenance maintenance) {
+        return maintenanceService.planifierMaintenance(idVehicule, maintenance);
     }
 }

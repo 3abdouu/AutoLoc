@@ -45,9 +45,10 @@ public class Vehicule {
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
 
-    // Vehicule * --- 1 Agence (côté propriétaire : porte la FK agence_id)
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "agence_id", nullable = false)
+    // Vehicule * --- 0..1 Agence (côté propriétaire : porte la FK agence_id)
+    // Atelier 8 : nullable pour pouvoir désaffecter un véhicule de son agence sans le supprimer
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agence_id")
     private Agence agence;
 
     // Vehicule * --- * Equipement (côté propriétaire : gère la table d'association)
@@ -62,6 +63,24 @@ public class Vehicule {
     @OneToMany(mappedBy = "vehicule")
     @JsonIgnore
     private List<Reservation> reservations = new ArrayList<>();
+
+    // ---- Atelier 8 : synchronisation des deux côtés ----
+
+    // Vehicule est le côté propriétaire du ManyToMany : c'est lui qui écrit dans vehicule_equipement
+    public void addEquipement(Equipement equipement) {
+        equipements.add(equipement);
+        equipement.getVehicules().add(this);
+    }
+
+    public void removeEquipement(Equipement equipement) {
+        equipements.remove(equipement);
+        equipement.getVehicules().remove(this);
+    }
+
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+        reservation.setVehicule(this);
+    }
 
     // Pas de liste de maintenances : Maintenance -> Vehicule est unidirectionnelle
 }

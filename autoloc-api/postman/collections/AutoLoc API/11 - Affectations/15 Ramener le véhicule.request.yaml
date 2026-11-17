@@ -1,0 +1,9 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/vehicules/{{idVehicule}}/agence/{{idAgence}}'
+order: 15000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Véhicule ramené : 200", () => pm.response.to.have.status(200));

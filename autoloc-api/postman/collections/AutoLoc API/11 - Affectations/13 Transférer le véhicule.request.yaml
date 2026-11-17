@@ -1,0 +1,12 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/vehicules/{{idVehicule}}/agence/{{idAgence2}}'
+order: 13000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Véhicule transféré", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().agence.idAgence).to.eql(Number(pm.collectionVariables.get("idAgence2")));
+      });

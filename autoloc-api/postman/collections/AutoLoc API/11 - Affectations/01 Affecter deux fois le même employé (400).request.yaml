@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/agences/{{idAgence}}/employes/{{idEmploye}}'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Refus explicite : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.include("déjà affecté");
+      });
