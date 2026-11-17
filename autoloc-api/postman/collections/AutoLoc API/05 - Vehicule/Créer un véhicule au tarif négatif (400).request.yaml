@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/vehicules'
+order: 6000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "immatriculation": "999 TUN 999",
+      "marque": "Peugeot",
+      "modele": "208",
+      "categorie": "CITADINE",
+      "tarifJournalier": -10,
+      "statut": "DISPONIBLE",
+      "agence": { "idAgence": {{idAgence}} }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Créer un véhicule au tarif négatif : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.be.a("string");
+      });

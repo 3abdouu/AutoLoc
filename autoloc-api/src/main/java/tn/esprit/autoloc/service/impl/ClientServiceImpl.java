@@ -3,9 +3,12 @@ package tn.esprit.autoloc.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.TypeClient;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.service.IClientService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -16,26 +19,55 @@ public class ClientServiceImpl implements IClientService {
 
     @Override
     public Client createClient(Client client) {
+        Regles.sansIdentifiant(client.getIdClient());
+        valider(client);
+        if (client.getDateInscription() == null) {
+            client.setDateInscription(LocalDate.now());
+        }
+        if (client.getType() == null) {
+            client.setType(TypeClient.PARTICULIER);
+        }
         return clientRepository.save(client);
     }
 
     @Override
     public Client getClientById(Long idClient) {
-        return clientRepository.findById(idClient).orElse(null);
+        return clientRepository.findById(idClient)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", idClient));
     }
 
     @Override
-    public Client updateClient(Client client) {
-        return clientRepository.save(client);
+    public Client updateClient(Long idClient, Client client) {
+        Client existant = getClientById(idClient);
+        valider(client);
+        existant.setNom(client.getNom());
+        existant.setPrenom(client.getPrenom());
+        existant.setEmail(client.getEmail());
+        existant.setTelephone(client.getTelephone());
+        existant.setNumPermis(client.getNumPermis());
+        if (client.getDateInscription() != null) {
+            existant.setDateInscription(client.getDateInscription());
+        }
+        if (client.getType() != null) {
+            existant.setType(client.getType());
+        }
+        return clientRepository.save(existant);
     }
 
     @Override
     public void deleteClient(Long idClient) {
-        clientRepository.deleteById(idClient);
+        clientRepository.delete(getClientById(idClient));
     }
 
     @Override
     public List<Client> getAllClients() {
         return clientRepository.findAll();
+    }
+
+    private void valider(Client client) {
+        Regles.texteObligatoire(client.getNom(), "nom");
+        Regles.texteObligatoire(client.getPrenom(), "prenom");
+        Regles.texteObligatoire(client.getEmail(), "email");
+        Regles.texteObligatoire(client.getNumPermis(), "numPermis");
     }
 }

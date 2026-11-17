@@ -1,62 +1,84 @@
 package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.util.List;
 
-@Tag(name = "Client", description = "Gestion des clients")
+@Tag(name = "Clients", description = "Gestion des clients")
 @RestController
-@RequestMapping("clients")
+@RequestMapping("/clients")
 @RequiredArgsConstructor
 public class ClientRestController {
 
     private final IClientService clientService;
 
-    // GET /api/clients
     @Operation(summary = "Lister tous les clients")
+    @ApiResponse(responseCode = "200", description = "Liste des clients")
     @GetMapping
     public List<Client> getAllClients() {
         return clientService.getAllClients();
     }
 
-    // GET /api/clients/{id} : @PathVariable lit l'id dans l'URL
-    @Operation(summary = "Rechercher un client par identifiant")
+    @Operation(summary = "Consulter un client")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Client trouvé"),
+            @ApiResponse(responseCode = "404", description = "Client introuvable")})
     @GetMapping("/{id}")
-    public Client getClientById(@PathVariable("id") Long idClient) {
+    public Client getClientById(@Parameter(description = "Identifiant du client") @PathVariable("id") Long idClient) {
         return clientService.getClientById(idClient);
     }
 
-    // POST /api/clients : @RequestBody convertit le JSON en Client
-    @Operation(summary = "Ajouter un client")
+    @Operation(summary = "Créer un client")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Client créé"),
+            @ApiResponse(responseCode = "400", description = "Attribut d'identification vide (nom, email, permis...)"),
+            @ApiResponse(responseCode = "409", description = "Email ou numéro de permis déjà utilisé")})
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Client createClient(@RequestBody Client client) {
         return clientService.createClient(client);
     }
 
-    // PUT /api/clients/{id} : @PathVariable + @RequestBody
     @Operation(summary = "Modifier un client")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Client modifié"),
+            @ApiResponse(responseCode = "400", description = "Attribut d'identification vide"),
+            @ApiResponse(responseCode = "404", description = "Client introuvable")})
     @PutMapping("/{id}")
-    public Client updateClient(@PathVariable("id") Long idClient, @RequestBody Client client) {
-        client.setIdClient(idClient);
-        return clientService.updateClient(client);
+    public Client updateClient(@Parameter(description = "Identifiant du client") @PathVariable("id") Long idClient,
+            @RequestBody Client client) {
+        return clientService.updateClient(idClient, client);
     }
 
-    // DELETE /api/clients/{id}
     @Operation(summary = "Supprimer un client")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "Client supprimé"),
+            @ApiResponse(responseCode = "404", description = "Client introuvable"),
+            @ApiResponse(responseCode = "409", description = "Client encore référencé par des réservations")})
     @DeleteMapping("/{id}")
-    public void deleteClient(@PathVariable("id") Long idClient) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteClient(@Parameter(description = "Identifiant du client") @PathVariable("id") Long idClient) {
         clientService.deleteClient(idClient);
     }
 
-    // GET /api/clients/recherche?nom=Ben : @RequestParam lit la query string
     @Operation(summary = "Rechercher des clients par nom")
+    @ApiResponse(responseCode = "200", description = "Clients dont le nom contient le texte")
     @GetMapping("/recherche")
-    public List<Client> rechercherParNom(@RequestParam String nom) {
+    public List<Client> rechercherParNom(@Parameter(description = "Nom ou partie du nom") @RequestParam String nom) {
         return clientService.getAllClients().stream()
                 .filter(c -> c.getNom().toLowerCase().contains(nom.toLowerCase()))
                 .toList();

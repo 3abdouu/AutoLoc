@@ -16,7 +16,7 @@ scripts:
     language: text/javascript
     code: |-
       pm.test("Equipement créé(e) avec un id", () => {
-        pm.response.to.have.status(200);
+        pm.response.to.have.status(201);
         pm.expect(pm.response.json().idEquipement).to.be.a("number");
       });
       pm.collectionVariables.set("idEquipement", pm.response.json().idEquipement);

@@ -10,7 +10,7 @@ public interface IReservationService {
 
     Reservation getReservationById(Long idReservation);
 
-    Reservation updateReservation(Reservation reservation);
+    Reservation updateReservation(Long idReservation, Reservation reservation);
 
     void deleteReservation(Long idReservation);
 

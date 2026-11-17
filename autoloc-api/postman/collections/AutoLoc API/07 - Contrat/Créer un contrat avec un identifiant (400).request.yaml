@@ -1,0 +1,25 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/contrats'
+order: 6000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "idContrat": 5,
+      "dateSignature": "2026-11-02",
+      "montantTotal": 480.00,
+      "valide": true,
+      "reservation": { "idReservation": {{idReservation}} }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Créer un contrat avec un identifiant : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.be.a("string");
+      });

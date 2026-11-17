@@ -1,6 +1,6 @@
 package tn.esprit.autoloc.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -41,8 +41,10 @@ public class Contrat {
     private Reservation reservation;
 
     // Contrat 1 <>--- * Paiement (composition : les paiements suivent le cycle de vie du contrat)
+    // Jackson : la liste est sérialisée et désérialisée (création du contrat avec ses paiements),
+    // le côté Paiement.contrat porte @JsonBackReference pour éviter la boucle infinie.
     @OneToMany(mappedBy = "contrat", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnore
+    @JsonManagedReference("contrat-paiements")
     private List<Paiement> paiements = new ArrayList<>();
 
     public void addPaiement(Paiement paiement) {

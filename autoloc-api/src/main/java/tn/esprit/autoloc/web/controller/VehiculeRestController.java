@@ -1,9 +1,24 @@
 package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
@@ -12,90 +27,105 @@ import tn.esprit.autoloc.service.IVehiculeService;
 import java.math.BigDecimal;
 import java.util.List;
 
-@Tag(name = "Vehicule", description = "Gestion des véhicules")
+@Tag(name = "Véhicules", description = "Gestion du parc de véhicules")
 @RestController
-@RequestMapping("vehicules")
+@RequestMapping("/vehicules")
 @RequiredArgsConstructor
 public class VehiculeRestController {
 
     private final IVehiculeService vehiculeService;
 
-    // GET /api/vehicules
     @Operation(summary = "Lister tous les véhicules")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules")
     @GetMapping
     public List<Vehicule> getAllVehicules() {
         return vehiculeService.getAllVehicules();
     }
 
-    // GET /api/vehicules/{id} : @PathVariable lit l'id dans l'URL
-    @Operation(summary = "Rechercher un véhicule par identifiant")
+    @Operation(summary = "Consulter un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     @GetMapping("/{id}")
-    public Vehicule getVehiculeById(@PathVariable("id") Long idVehicule) {
+    public Vehicule getVehiculeById(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule) {
         return vehiculeService.getVehiculeById(idVehicule);
     }
 
-    // POST /api/vehicules : @RequestBody convertit le JSON en Vehicule
-    @Operation(summary = "Ajouter un véhicule")
+    @Operation(summary = "Créer un véhicule", description = "Agence imbriquée : { \"agence\": {\"idAgence\": 1} }")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Véhicule créé"),
+            @ApiResponse(responseCode = "400", description = "Attribut manquant ou tarif journalier négatif"),
+            @ApiResponse(responseCode = "409", description = "Immatriculation déjà utilisée")})
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Vehicule createVehicule(@RequestBody Vehicule vehicule) {
         return vehiculeService.createVehicule(vehicule);
     }
 
-    // PUT /api/vehicules/{id} : @PathVariable + @RequestBody
     @Operation(summary = "Modifier un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Véhicule modifié"),
+            @ApiResponse(responseCode = "400", description = "Attribut manquant ou tarif journalier négatif"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     @PutMapping("/{id}")
-    public Vehicule updateVehicule(@PathVariable("id") Long idVehicule, @RequestBody Vehicule vehicule) {
-        vehicule.setIdVehicule(idVehicule);
-        return vehiculeService.updateVehicule(vehicule);
+    public Vehicule updateVehicule(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @RequestBody Vehicule vehicule) {
+        return vehiculeService.updateVehicule(idVehicule, vehicule);
     }
 
-    // DELETE /api/vehicules/{id}
     @Operation(summary = "Supprimer un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable"),
+            @ApiResponse(responseCode = "409", description = "Véhicule encore référencé (réservations, maintenances)")})
     @DeleteMapping("/{id}")
-    public void deleteVehicule(@PathVariable("id") Long idVehicule) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteVehicule(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule) {
         vehiculeService.deleteVehicule(idVehicule);
     }
 
-    // GET /api/vehicules/recherche?marque=Peugeot&statut=DISPONIBLE : @RequestParam lit la query string
     @Operation(summary = "Rechercher des véhicules par marque et/ou statut")
+    @ApiResponse(responseCode = "200", description = "Véhicules correspondants")
     @GetMapping("/recherche")
-    public List<Vehicule> rechercherVehicules(@RequestParam(required = false) String marque,
-            @RequestParam(required = false) StatutVehicule statut) {
+    public List<Vehicule> rechercherVehicules(@Parameter(description = "Marque, ex. Peugeot") @RequestParam(required = false) String marque,
+            @Parameter(description = "Statut du véhicule") @RequestParam(required = false) StatutVehicule statut) {
         return vehiculeService.getAllVehicules().stream()
                 .filter(v -> (marque == null || v.getMarque().equalsIgnoreCase(marque))
                         && (statut == null || v.getStatut() == statut))
                 .toList();
     }
 
-    // GET /api/vehicules/categorie/{categorie} : @PathVariable sur une enum
     @Operation(summary = "Lister les véhicules d'une catégorie")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Véhicules de la catégorie"),
+            @ApiResponse(responseCode = "400", description = "Catégorie inconnue")})
     @GetMapping("/categorie/{categorie}")
-    public List<Vehicule> getVehiculesByCategorie(@PathVariable CategorieVehicule categorie) {
+    public List<Vehicule> getVehiculesByCategorie(@Parameter(description = "CITADINE, BERLINE, SUV ou UTILITAIRE") @PathVariable CategorieVehicule categorie) {
         return vehiculeService.getAllVehicules().stream()
                 .filter(v -> v.getCategorie() == categorie)
                 .toList();
     }
 
-    // PATCH /api/vehicules/{id}/statut?statut=MAINTENANCE : modification partielle
     @Operation(summary = "Changer le statut d'un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Statut modifié"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     @PatchMapping("/{id}/statut")
-    public Vehicule changerStatut(@PathVariable("id") Long idVehicule, @RequestParam StatutVehicule statut) {
+    public Vehicule changerStatut(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @Parameter(description = "Nouveau statut") @RequestParam StatutVehicule statut) {
         Vehicule vehicule = vehiculeService.getVehiculeById(idVehicule);
         vehicule.setStatut(statut);
-        return vehiculeService.updateVehicule(vehicule);
+        return vehiculeService.updateVehicule(idVehicule, vehicule);
     }
 
-    // PATCH /api/vehicules/{id}/tarif?valeur=120.00 : modification partielle
     @Operation(summary = "Modifier le tarif journalier d'un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Tarif modifié"),
+            @ApiResponse(responseCode = "400", description = "Tarif négatif"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     @PatchMapping("/{id}/tarif")
-    public Vehicule changerTarif(@PathVariable("id") Long idVehicule, @RequestParam("valeur") BigDecimal tarifJournalier) {
+    public Vehicule changerTarif(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
+            @Parameter(description = "Nouveau tarif journalier") @RequestParam("valeur") BigDecimal tarifJournalier) {
         Vehicule vehicule = vehiculeService.getVehiculeById(idVehicule);
         vehicule.setTarifJournalier(tarifJournalier);
-        return vehiculeService.updateVehicule(vehicule);
+        return vehiculeService.updateVehicule(idVehicule, vehicule);
     }
 
-    // GET /api/vehicules/info : @RequestHeader lit un en-tête HTTP
     @Operation(summary = "Afficher le nombre de véhicules")
+    @ApiResponse(responseCode = "200", description = "Nombre de véhicules et client HTTP appelant")
     @GetMapping("/info")
     public String info(@RequestHeader(value = "User-Agent", required = false) String userAgent) {
         return "Nombre de véhicules : " + vehiculeService.getAllVehicules().size() + " (client : " + userAgent + ")";

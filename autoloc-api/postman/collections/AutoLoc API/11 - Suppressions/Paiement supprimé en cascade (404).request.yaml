@@ -1,9 +1,9 @@
 $kind: http-request
-method: DELETE
+method: GET
 url: '{{base_url}}/paiements/{{idPaiement}}'
-order: 2000
+order: 3500
 scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Paiement supprimé(e)", () => pm.response.to.have.status(200));
+      pm.test("Paiement supprimé avec son contrat (cascade REMOVE) : 404", () => pm.response.to.have.status(404));

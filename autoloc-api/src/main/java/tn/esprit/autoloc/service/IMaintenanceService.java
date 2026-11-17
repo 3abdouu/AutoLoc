@@ -10,7 +10,7 @@ public interface IMaintenanceService {
 
     Maintenance getMaintenanceById(Long idMaintenance);
 
-    Maintenance updateMaintenance(Maintenance maintenance);
+    Maintenance updateMaintenance(Long idMaintenance, Maintenance maintenance);
 
     void deleteMaintenance(Long idMaintenance);
 

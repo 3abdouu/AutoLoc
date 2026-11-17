@@ -11,14 +11,16 @@ body:
     {
       "dateSignature": "2026-11-30",
       "montantTotal": 720.00,
-      "valide": true,
-      "reservation": { "idReservation": {{idReservation}} }
+      "valide": true
     }
 scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Contrat modifié(e)", () => {
+      pm.test("Contrat modifié, paiements conservés", () => {
         pm.response.to.have.status(200);
-        pm.expect(pm.response.json().idContrat).to.eql(Number(pm.collectionVariables.get("idContrat")));
+        const c = pm.response.json();
+        pm.expect(c.idContrat).to.eql(Number(pm.collectionVariables.get("idContrat")));
+        pm.expect(Number(c.montantTotal)).to.eql(720);
+        pm.expect(c.paiements).to.have.lengthOf(2);
       });

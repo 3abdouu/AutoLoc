@@ -43,6 +43,11 @@ public class Client {
     @Column(nullable = false)
     private LocalDate dateInscription;
 
+    // Atelier 6 : type de client utilisé pour les remises (PARTICULIER par défaut)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private TypeClient type;
+
     // Client 1 --- * Reservation (bidirectionnelle, côté inverse)
     @OneToMany(mappedBy = "client")
     @JsonIgnore

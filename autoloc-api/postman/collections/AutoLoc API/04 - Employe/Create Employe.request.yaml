@@ -19,7 +19,7 @@ scripts:
     language: text/javascript
     code: |-
       pm.test("Employe créé(e) avec un id", () => {
-        pm.response.to.have.status(200);
+        pm.response.to.have.status(201);
         pm.expect(pm.response.json().idEmploye).to.be.a("number");
       });
       pm.collectionVariables.set("idEmploye", pm.response.json().idEmploye);

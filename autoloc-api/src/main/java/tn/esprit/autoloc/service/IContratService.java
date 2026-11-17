@@ -10,7 +10,7 @@ public interface IContratService {
 
     Contrat getContratById(Long idContrat);
 
-    Contrat updateContrat(Contrat contrat);
+    Contrat updateContrat(Long idContrat, Contrat contrat);
 
     void deleteContrat(Long idContrat);
 

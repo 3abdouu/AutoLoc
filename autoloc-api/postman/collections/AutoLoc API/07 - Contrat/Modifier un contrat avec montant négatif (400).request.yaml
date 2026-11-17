@@ -1,0 +1,23 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/contrats/{{idContrat}}'
+order: 7000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateSignature": "2026-11-30",
+      "montantTotal": -1,
+      "valide": true
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Montant négatif : 400", () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().message).to.be.a("string");
+      });

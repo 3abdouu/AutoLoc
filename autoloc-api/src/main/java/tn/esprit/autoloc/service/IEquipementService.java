@@ -10,7 +10,7 @@ public interface IEquipementService {
 
     Equipement getEquipementById(Long idEquipement);
 
-    Equipement updateEquipement(Equipement equipement);
+    Equipement updateEquipement(Long idEquipement, Equipement equipement);
 
     void deleteEquipement(Long idEquipement);
 

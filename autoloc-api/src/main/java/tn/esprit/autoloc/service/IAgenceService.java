@@ -10,7 +10,7 @@ public interface IAgenceService {
 
     Agence getAgenceById(Long idAgence);
 
-    Agence updateAgence(Agence agence);
+    Agence updateAgence(Long idAgence, Agence agence);
 
     void deleteAgence(Long idAgence);
 

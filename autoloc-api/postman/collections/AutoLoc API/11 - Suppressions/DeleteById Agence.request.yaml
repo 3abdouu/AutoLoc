@@ -6,4 +6,4 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("Agence supprimé(e)", () => pm.response.to.have.status(200));
+      pm.test("Agence supprimé(e)", () => pm.response.to.have.status(204));

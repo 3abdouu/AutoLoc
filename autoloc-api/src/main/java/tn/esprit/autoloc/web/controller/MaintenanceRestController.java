@@ -1,62 +1,83 @@
 package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
 
 import java.time.LocalDate;
 import java.util.List;
 
-@Tag(name = "Maintenance", description = "Gestion des maintenances")
+@Tag(name = "Maintenances", description = "Gestion des maintenances des véhicules")
 @RestController
-@RequestMapping("maintenances")
+@RequestMapping("/maintenances")
 @RequiredArgsConstructor
 public class MaintenanceRestController {
 
     private final IMaintenanceService maintenanceService;
 
-    // GET /api/maintenances
     @Operation(summary = "Lister toutes les maintenances")
+    @ApiResponse(responseCode = "200", description = "Liste des maintenances")
     @GetMapping
     public List<Maintenance> getAllMaintenances() {
         return maintenanceService.getAllMaintenances();
     }
 
-    // GET /api/maintenances/{id} : @PathVariable lit l'id dans l'URL
-    @Operation(summary = "Rechercher une maintenance par identifiant")
+    @Operation(summary = "Consulter une maintenance")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Maintenance trouvée"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable")})
     @GetMapping("/{id}")
-    public Maintenance getMaintenanceById(@PathVariable("id") Long idMaintenance) {
+    public Maintenance getMaintenanceById(@Parameter(description = "Identifiant de la maintenance") @PathVariable("id") Long idMaintenance) {
         return maintenanceService.getMaintenanceById(idMaintenance);
     }
 
-    // POST /api/maintenances : @RequestBody convertit le JSON en Maintenance
-    @Operation(summary = "Ajouter une maintenance")
+    @Operation(summary = "Créer une maintenance", description = "Véhicule imbriqué : { \"vehicule\": {\"idVehicule\": 1} }")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Maintenance créée"),
+            @ApiResponse(responseCode = "400", description = "Date de fin antérieure à la date de début ou véhicule manquant")})
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Maintenance createMaintenance(@RequestBody Maintenance maintenance) {
         return maintenanceService.createMaintenance(maintenance);
     }
 
-    // PUT /api/maintenances/{id} : @PathVariable + @RequestBody
     @Operation(summary = "Modifier une maintenance")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Maintenance modifiée"),
+            @ApiResponse(responseCode = "400", description = "Date de fin antérieure à la date de début"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable")})
     @PutMapping("/{id}")
-    public Maintenance updateMaintenance(@PathVariable("id") Long idMaintenance, @RequestBody Maintenance maintenance) {
-        maintenance.setIdMaintenance(idMaintenance);
-        return maintenanceService.updateMaintenance(maintenance);
+    public Maintenance updateMaintenance(@Parameter(description = "Identifiant de la maintenance") @PathVariable("id") Long idMaintenance,
+            @RequestBody Maintenance maintenance) {
+        return maintenanceService.updateMaintenance(idMaintenance, maintenance);
     }
 
-    // DELETE /api/maintenances/{id}
     @Operation(summary = "Supprimer une maintenance")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "Maintenance supprimée"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable")})
     @DeleteMapping("/{id}")
-    public void deleteMaintenance(@PathVariable("id") Long idMaintenance) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMaintenance(@Parameter(description = "Identifiant de la maintenance") @PathVariable("id") Long idMaintenance) {
         maintenanceService.deleteMaintenance(idMaintenance);
     }
 
-    // GET /api/maintenances/en-cours : maintenances sans date de fin
-    @Operation(summary = "Lister les maintenances en cours")
+    @Operation(summary = "Lister les maintenances en cours (sans date de fin)")
+    @ApiResponse(responseCode = "200", description = "Maintenances en cours")
     @GetMapping("/en-cours")
     public List<Maintenance> getMaintenancesEnCours() {
         return maintenanceService.getAllMaintenances().stream()
@@ -64,13 +85,16 @@ public class MaintenanceRestController {
                 .toList();
     }
 
-    // PATCH /api/maintenances/{id}/cloturer?dateFin=2026-10-30 : modification partielle
     @Operation(summary = "Clôturer une maintenance")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Maintenance clôturée"),
+            @ApiResponse(responseCode = "400", description = "Date de fin antérieure à la date de début"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable")})
     @PatchMapping("/{id}/cloturer")
-    public Maintenance cloturerMaintenance(@PathVariable("id") Long idMaintenance,
+    public Maintenance cloturerMaintenance(@Parameter(description = "Identifiant de la maintenance") @PathVariable("id") Long idMaintenance,
+            @Parameter(description = "Date de fin (aujourd'hui par défaut)")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         Maintenance maintenance = maintenanceService.getMaintenanceById(idMaintenance);
         maintenance.setDateFin(dateFin != null ? dateFin : LocalDate.now());
-        return maintenanceService.updateMaintenance(maintenance);
+        return maintenanceService.updateMaintenance(idMaintenance, maintenance);
     }
 }

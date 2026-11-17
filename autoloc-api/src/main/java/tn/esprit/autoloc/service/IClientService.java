@@ -10,7 +10,7 @@ public interface IClientService {
 
     Client getClientById(Long idClient);
 
-    Client updateClient(Client client);
+    Client updateClient(Long idClient, Client client);
 
     void deleteClient(Long idClient);
 

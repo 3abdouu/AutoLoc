@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -34,7 +35,9 @@ public class Paiement {
     private ModePaiement modePaiement;
 
     // Paiement * --- 1 Contrat (côté propriétaire, partie de la composition)
+    // Jackson : non sérialisé (évite Contrat -> paiements -> contrat -> ...), renseigné à la lecture du JSON du contrat
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "contrat_id", nullable = false)
+    @JsonBackReference("contrat-paiements")
     private Contrat contrat;
 }

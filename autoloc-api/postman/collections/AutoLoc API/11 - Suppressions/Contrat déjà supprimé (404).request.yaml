@@ -1,0 +1,12 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/contrats/{{idContrat}}'
+order: 3600
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Contrat inexistant(e) : 404", () => {
+        pm.response.to.have.status(404);
+        pm.expect(pm.response.json().statut).to.eql(404);
+      });

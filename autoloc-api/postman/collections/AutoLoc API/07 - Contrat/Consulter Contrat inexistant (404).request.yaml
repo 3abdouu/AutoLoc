@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/contrats/9999'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Contrat inexistant(e) : 404", () => {
+        pm.response.to.have.status(404);
+        pm.expect(pm.response.json().statut).to.eql(404);
+      });

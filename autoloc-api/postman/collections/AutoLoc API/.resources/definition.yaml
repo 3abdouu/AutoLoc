@@ -1,7 +1,7 @@
 $kind: collection
 name: AutoLoc API
 description: |-
-  CRUD des 9 entités (findAll, findById, create, update, deleteById). Lancer la collection dans l'ordre : les dossiers créent les données dont dépendent les suivants, le dernier dossier supprime tout en ordre inverse.
+  CRUD des 9 entités avec les codes REST (201 à la création, 204 à la suppression), un cas 404 et un cas 400 par dossier, Paiement en lecture seule (405), cascade Contrat -> Paiement, puis simulateur et confirmation des Ateliers 6-7. Lancer la collection dans l'ordre : le dernier dossier supprime tout en ordre inverse.
 variables:
   - key: base_url
     value: 'http://localhost:8081/api'
@@ -28,7 +28,13 @@ variables:
     description: Rempli automatiquement par "Create Contrat"
   - key: idPaiement
     value: '1'
-    description: Rempli automatiquement par "Create Paiement"
+    description: Rempli automatiquement par "Create Contrat" (1er paiement créé en cascade)
   - key: idMaintenance
     value: '1'
     description: Rempli automatiquement par "Create Maintenance"
+  - key: idReservationLoc
+    value: '1'
+    description: Rempli par "10 - Locations / Créer une réservation à confirmer"
+  - key: idContratLoc
+    value: '1'
+    description: Rempli par "10 - Locations / Confirmer par WALLET"

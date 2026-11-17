@@ -4,15 +4,13 @@ import tn.esprit.autoloc.domain.Paiement;
 
 import java.util.List;
 
+/**
+ * Service en lecture seule (Atelier 5) : un paiement n'existe qu'à l'intérieur de son contrat
+ * (composition, cascade = ALL). On le crée, le modifie et le supprime via le Contrat.
+ */
 public interface IPaiementService {
 
-    Paiement createPaiement(Paiement paiement);
-
     Paiement getPaiementById(Long idPaiement);
-
-    Paiement updatePaiement(Paiement paiement);
-
-    void deletePaiement(Long idPaiement);
 
     List<Paiement> getAllPaiements();
 }

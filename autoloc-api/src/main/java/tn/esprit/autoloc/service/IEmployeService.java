@@ -10,7 +10,7 @@ public interface IEmployeService {
 
     Employe getEmployeById(Long idEmploye);
 
-    Employe updateEmploye(Employe employe);
+    Employe updateEmploye(Long idEmploye, Employe employe);
 
     void deleteEmploye(Long idEmploye);
 
