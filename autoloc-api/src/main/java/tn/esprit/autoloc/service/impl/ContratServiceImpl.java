@@ -11,9 +11,11 @@ import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IPaiementRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratDetailsDTO;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 
@@ -127,5 +129,43 @@ public class ContratServiceImpl implements IContratService {
     private void valider(Contrat contrat) {
         Regles.obligatoire(contrat.getDateSignature(), "dateSignature");
         Regles.positifOuNul(contrat.getMontantTotal(), "montantTotal");
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    @Override
+    @Transactional(readOnly = true)
+    public ContratDetailsDTO getDetailsContrat(Long idContrat) {
+        Contrat contrat = getContratById(idContrat);
+
+        // Conversion Entité -> DTO
+        return convertToDto(contrat);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDetailsDTO> getDetailsContrats() {
+        return getAllContrats().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private ContratDetailsDTO convertToDto(Contrat contrat) {
+        ContratDetailsDTO dto = new ContratDetailsDTO();
+        // Changement de la date et du montant
+        dto.setDateSignature(contrat.getDateSignature().format(FORMAT_DATE));
+        dto.setMontantTotal(contrat.getMontantTotal() + " DT");
+        dto.setEtat(contrat.isValide() ? "VALIDE" : "NON VALIDE");
+
+        // Champs provenant de la réservation liée (et de son client / véhicule)
+        Reservation reservation = contrat.getReservation();
+        dto.setClient(reservation.getClient().getPrenom() + " " + reservation.getClient().getNom());
+        dto.setVehicule(reservation.getVehicule().getMarque() + " " + reservation.getVehicule().getModele());
+        dto.setPeriode(reservation.getDateDebut().format(FORMAT_DATE) + " - " + reservation.getDateFin().format(FORMAT_DATE));
+        dto.setNombrePaiements(contrat.getPaiements().size());
+
+        return dto;
     }
 }

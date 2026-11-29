@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratDetailsDTO;
 
 import java.util.List;
 
@@ -118,5 +119,22 @@ public class ContratRestController {
     public void retirerPaiement(@Parameter(description = "Identifiant du contrat") @PathVariable("id") Long idContrat,
             @Parameter(description = "Identifiant du paiement") @PathVariable Long idPaiement) {
         contratService.retirerPaiement(idContrat, idPaiement);
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les contrats (DTO)", description = "Liste de ContratDetailsDTO au lieu des entités Contrat")
+    @ApiResponse(responseCode = "200", description = "Liste des ContratDetailsDTO")
+    @GetMapping("/details")
+    public List<ContratDetailsDTO> getAllDetails() {
+        return contratService.getDetailsContrats();
+    }
+
+    @Operation(summary = "Détails d'un contrat (DTO)", description = "Retourne un ContratDetailsDTO au lieu de l'entité Contrat")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public ContratDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idContrat) {
+        return contratService.getDetailsContrat(idContrat);
     }
 }

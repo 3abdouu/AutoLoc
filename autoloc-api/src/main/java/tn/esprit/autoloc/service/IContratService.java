@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.web.dto.ContratDetailsDTO;
 import tn.esprit.autoloc.domain.Paiement;
 
 import java.util.List;
@@ -26,4 +27,9 @@ public interface IContratService {
 
     /** Retire le paiement du contrat : orphanRemoval le supprime de la base. */
     void retirerPaiement(Long idContrat, Long idPaiement);
+
+    // DTO statique : conversion manuelle Entité -> DTO
+    ContratDetailsDTO getDetailsContrat(Long idContrat);
+
+    List<ContratDetailsDTO> getDetailsContrats();
 }

@@ -21,6 +21,7 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceDetailsDTO;
 
 import java.util.List;
 
@@ -145,5 +146,22 @@ public class AgenceRestController {
     public Vehicule desaffecterVehicule(@Parameter(description = "Identifiant de l'agence") @PathVariable Long idAgence,
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule) {
         return agenceService.desaffecterVehicule(idAgence, idVehicule);
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les agences (DTO)", description = "Liste de AgenceDetailsDTO au lieu des entités Agence")
+    @ApiResponse(responseCode = "200", description = "Liste des AgenceDetailsDTO")
+    @GetMapping("/details")
+    public List<AgenceDetailsDTO> getAllDetails() {
+        return agenceService.getDetailsAgences();
+    }
+
+    @Operation(summary = "Détails d'une agence (DTO)", description = "Retourne un AgenceDetailsDTO au lieu de l'entité Agence")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public AgenceDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idAgence) {
+        return agenceService.getDetailsAgence(idAgence);
     }
 }

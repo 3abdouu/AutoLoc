@@ -7,6 +7,7 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IEmployeRepository;
 import tn.esprit.autoloc.service.IEmployeService;
+import tn.esprit.autoloc.web.dto.EmployeDetailsDTO;
 
 import java.util.List;
 
@@ -59,5 +60,35 @@ public class EmployeServiceImpl implements IEmployeService {
         Regles.texteObligatoire(employe.getNom(), "nom");
         Regles.texteObligatoire(employe.getPrenom(), "prenom");
         Regles.obligatoire(employe.getRole(), "role");
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmployeDetailsDTO getDetailsEmploye(Long idEmploye) {
+        Employe employe = getEmployeById(idEmploye);
+
+        // Conversion Entité -> DTO
+        return convertToDto(employe);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDetailsDTO> getDetailsEmployes() {
+        return getAllEmployes().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private EmployeDetailsDTO convertToDto(Employe employe) {
+        EmployeDetailsDTO dto = new EmployeDetailsDTO();
+        dto.setNomComplet(employe.getPrenom() + " " + employe.getNom());
+        dto.setRole(employe.getRole().name());
+
+        // Agence facultative (Atelier 8 : un employé peut être désaffecté)
+        dto.setAgence(employe.getAgence() != null ? employe.getAgence().getNom() : "Non affecté");
+
+        return dto;
     }
 }

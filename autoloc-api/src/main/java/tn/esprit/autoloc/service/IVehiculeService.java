@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.VehiculeDetailsDTO;
 
 import java.util.List;
 
@@ -26,4 +27,9 @@ public interface IVehiculeService {
     List<Equipement> getEquipements(Long idVehicule);
 
     Vehicule transfererVehicule(Long idVehicule, Long idAgenceCible);
+
+    // DTO statique : conversion manuelle Entité -> DTO
+    VehiculeDetailsDTO getDetailsVehicule(Long idVehicule);
+
+    List<VehiculeDetailsDTO> getDetailsVehicules();
 }

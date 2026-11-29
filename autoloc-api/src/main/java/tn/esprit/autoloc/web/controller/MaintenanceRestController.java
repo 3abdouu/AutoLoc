@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.format.annotation.DateTimeFormat;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.web.dto.MaintenanceDetailsDTO;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -96,5 +97,22 @@ public class MaintenanceRestController {
         Maintenance maintenance = maintenanceService.getMaintenanceById(idMaintenance);
         maintenance.setDateFin(dateFin != null ? dateFin : LocalDate.now());
         return maintenanceService.updateMaintenance(idMaintenance, maintenance);
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les maintenances (DTO)", description = "Liste de MaintenanceDetailsDTO au lieu des entités Maintenance")
+    @ApiResponse(responseCode = "200", description = "Liste des MaintenanceDetailsDTO")
+    @GetMapping("/details")
+    public List<MaintenanceDetailsDTO> getAllDetails() {
+        return maintenanceService.getDetailsMaintenances();
+    }
+
+    @Operation(summary = "Détails d'une maintenance (DTO)", description = "Retourne un MaintenanceDetailsDTO au lieu de l'entité Maintenance")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public MaintenanceDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idMaintenance) {
+        return maintenanceService.getDetailsMaintenance(idMaintenance);
     }
 }

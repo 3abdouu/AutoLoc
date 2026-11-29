@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Paiement;
+import tn.esprit.autoloc.web.dto.PaiementDetailsDTO;
 
 import java.util.List;
 
@@ -13,4 +14,9 @@ public interface IPaiementService {
     Paiement getPaiementById(Long idPaiement);
 
     List<Paiement> getAllPaiements();
+
+    // DTO statique : conversion manuelle Entité -> DTO
+    PaiementDetailsDTO getDetailsPaiement(Long idPaiement);
+
+    List<PaiementDetailsDTO> getDetailsPaiements();
 }

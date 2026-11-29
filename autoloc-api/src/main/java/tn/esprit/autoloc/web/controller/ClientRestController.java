@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.web.dto.ClientDetailsDTO;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.util.List;
@@ -82,5 +83,23 @@ public class ClientRestController {
         return clientService.getAllClients().stream()
                 .filter(c -> c.getNom().toLowerCase().contains(nom.toLowerCase()))
                 .toList();
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les clients (DTO)", description = "Liste de ClientDetailsDTO au lieu des entités Client")
+    @ApiResponse(responseCode = "200", description = "Liste des ClientDetailsDTO")
+    @GetMapping("/details")
+    public List<ClientDetailsDTO> getAllDetails() {
+        return clientService.getDetailsClients();
+    }
+
+    @Operation(summary = "Détails d'un client (DTO)",
+            description = "Retourne un ClientDetailsDTO : sans idClient, numPermis ni téléphone, date au format dd/MM/yyyy")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails du client"),
+            @ApiResponse(responseCode = "404", description = "Client introuvable")})
+    @GetMapping("/{id}/details")
+    public ClientDetailsDTO getDetails(@Parameter(description = "Identifiant du client") @PathVariable("id") Long idClient) {
+        return clientService.getDetailsClient(idClient);
     }
 }

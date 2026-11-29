@@ -7,6 +7,7 @@ import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDetailsDTO;
 
 import java.util.List;
 
@@ -50,5 +51,32 @@ public class EquipementServiceImpl implements IEquipementService {
     @Transactional(readOnly = true)
     public List<Equipement> getAllEquipements() {
         return equipementRepository.findAll();
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Override
+    @Transactional(readOnly = true)
+    public EquipementDetailsDTO getDetailsEquipement(Long idEquipement) {
+        Equipement equipement = getEquipementById(idEquipement);
+
+        // Conversion Entité -> DTO
+        return convertToDto(equipement);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EquipementDetailsDTO> getDetailsEquipements() {
+        return getAllEquipements().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private EquipementDetailsDTO convertToDto(Equipement equipement) {
+        EquipementDetailsDTO dto = new EquipementDetailsDTO();
+        dto.setLibelle(equipement.getLibelle());
+        dto.setNombreVehicules(equipement.getVehicules().size());
+
+        return dto;
     }
 }

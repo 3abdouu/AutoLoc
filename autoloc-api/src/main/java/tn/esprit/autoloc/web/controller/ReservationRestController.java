@@ -23,6 +23,7 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ReservationDetailsDTO;
 
 import java.util.List;
 
@@ -125,5 +126,24 @@ public class ReservationRestController {
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule,
             @RequestBody Reservation reservation) {
         return reservationService.creerReservation(idClient, idVehicule, reservation);
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les réservations (DTO)",
+            description = "Liste de ReservationDetailsDTO : dates dd/MM/yyyy, client et véhicule résumés, sans identifiants")
+    @ApiResponse(responseCode = "200", description = "Liste des réservations")
+    @GetMapping("/details")
+    public List<ReservationDetailsDTO> getAllDetails() {
+        return reservationService.getDetailsReservations();
+    }
+
+    @Operation(summary = "Détails d'une réservation (DTO)",
+            description = "Retourne un ReservationDetailsDTO au lieu de l'entité Reservation")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails de la réservation"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable")})
+    @GetMapping("/{id}/details")
+    public ReservationDetailsDTO getDetails(@Parameter(description = "Identifiant de la réservation") @PathVariable("id") Long idReservation) {
+        return reservationService.getDetailsReservation(idReservation);
     }
 }

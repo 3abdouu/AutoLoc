@@ -11,6 +11,7 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEmployeRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceDetailsDTO;
 
 import java.util.List;
 import java.util.Objects;
@@ -156,5 +157,38 @@ public class AgenceServiceImpl implements IAgenceService {
         Regles.texteObligatoire(agence.getNom(), "nom");
         Regles.texteObligatoire(agence.getVille(), "ville");
         Regles.texteObligatoire(agence.getAdresse(), "adresse");
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Override
+    @Transactional(readOnly = true)
+    public AgenceDetailsDTO getDetailsAgence(Long idAgence) {
+        Agence agence = getAgenceById(idAgence);
+
+        // Conversion Entité -> DTO
+        return convertToDto(agence);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceDetailsDTO> getDetailsAgences() {
+        return getAllAgences().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private AgenceDetailsDTO convertToDto(Agence agence) {
+        AgenceDetailsDTO dto = new AgenceDetailsDTO();
+        dto.setNom(agence.getNom());
+        dto.setVille(agence.getVille());
+        dto.setAdresse(agence.getAdresse());
+        dto.setTelephone(agence.getTelephone());
+
+        // Relations : on ne renvoie que des compteurs (pas les entités Employe / Vehicule)
+        dto.setNombreEmployes(agence.getEmployes().size());
+        dto.setNombreVehicules(agence.getVehicules().size());
+
+        return dto;
     }
 }

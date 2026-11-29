@@ -11,6 +11,7 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDetailsDTO;
 
 import java.util.List;
 import java.util.Objects;
@@ -130,5 +131,41 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Regles.obligatoire(vehicule.getCategorie(), "categorie");
         Regles.obligatoire(vehicule.getStatut(), "statut");
         Regles.positifOuNul(vehicule.getTarifJournalier(), "tarifJournalier");
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Override
+    @Transactional(readOnly = true)
+    public VehiculeDetailsDTO getDetailsVehicule(Long idVehicule) {
+        Vehicule vehicule = getVehiculeById(idVehicule);
+
+        // Conversion Entité -> DTO
+        return convertToDto(vehicule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDetailsDTO> getDetailsVehicules() {
+        return getAllVehicules().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private VehiculeDetailsDTO convertToDto(Vehicule vehicule) {
+        VehiculeDetailsDTO dto = new VehiculeDetailsDTO();
+        dto.setImmatriculation(vehicule.getImmatriculation());
+        dto.setDesignation(vehicule.getMarque() + " " + vehicule.getModele());
+        dto.setCategorie(vehicule.getCategorie().name());
+        dto.setTarifJournalier(vehicule.getTarifJournalier() + " DT/jour");
+        dto.setStatut(vehicule.getStatut().name());
+
+        // Relations : on remplace les entités par de simples libellés
+        dto.setAgence(vehicule.getAgence() != null ? vehicule.getAgence().getNom() : "Non affecté");
+        dto.setEquipements(vehicule.getEquipements().stream()
+                .map(Equipement::getLibelle)
+                .toList());
+
+        return dto;
     }
 }

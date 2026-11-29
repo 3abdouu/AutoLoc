@@ -26,6 +26,7 @@ import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDetailsDTO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -184,5 +185,22 @@ public class VehiculeRestController {
     public Maintenance planifierMaintenance(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
             @RequestBody Maintenance maintenance) {
         return maintenanceService.planifierMaintenance(idVehicule, maintenance);
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les véhicules (DTO)", description = "Liste de VehiculeDetailsDTO au lieu des entités Vehicule")
+    @ApiResponse(responseCode = "200", description = "Liste des VehiculeDetailsDTO")
+    @GetMapping("/details")
+    public List<VehiculeDetailsDTO> getAllDetails() {
+        return vehiculeService.getDetailsVehicules();
+    }
+
+    @Operation(summary = "Détails d'un véhicule (DTO)", description = "Retourne un VehiculeDetailsDTO au lieu de l'entité Vehicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public VehiculeDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idVehicule) {
+        return vehiculeService.getDetailsVehicule(idVehicule);
     }
 }

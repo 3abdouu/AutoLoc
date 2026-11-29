@@ -9,7 +9,9 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.web.dto.MaintenanceDetailsDTO;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -74,5 +76,39 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     private void valider(Maintenance maintenance) {
         Regles.obligatoire(maintenance.getDateDebut(), "dateDebut");
         Regles.finApresDebut(maintenance.getDateDebut(), maintenance.getDateFin());
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    @Override
+    @Transactional(readOnly = true)
+    public MaintenanceDetailsDTO getDetailsMaintenance(Long idMaintenance) {
+        Maintenance maintenance = getMaintenanceById(idMaintenance);
+
+        // Conversion Entité -> DTO
+        return convertToDto(maintenance);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaintenanceDetailsDTO> getDetailsMaintenances() {
+        return getAllMaintenances().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private MaintenanceDetailsDTO convertToDto(Maintenance maintenance) {
+        MaintenanceDetailsDTO dto = new MaintenanceDetailsDTO();
+        // Changement des dates (dateFin est facultative : maintenance en cours)
+        dto.setDateDebut(maintenance.getDateDebut().format(FORMAT_DATE));
+        dto.setDateFin(maintenance.getDateFin() != null ? maintenance.getDateFin().format(FORMAT_DATE) : "En cours");
+        dto.setDescription(maintenance.getDescription());
+
+        Vehicule vehicule = maintenance.getVehicule();
+        dto.setVehicule(vehicule.getMarque() + " " + vehicule.getModele() + " (" + vehicule.getImmatriculation() + ")");
+
+        return dto;
     }
 }

@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.web.dto.AgenceDetailsDTO;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 
@@ -34,4 +35,9 @@ public interface IAgenceService {
     Vehicule affecterVehicule(Long idAgence, Long idVehicule);
 
     Vehicule desaffecterVehicule(Long idAgence, Long idVehicule);
+
+    // DTO statique : conversion manuelle Entité -> DTO
+    AgenceDetailsDTO getDetailsAgence(Long idAgence);
+
+    List<AgenceDetailsDTO> getDetailsAgences();
 }

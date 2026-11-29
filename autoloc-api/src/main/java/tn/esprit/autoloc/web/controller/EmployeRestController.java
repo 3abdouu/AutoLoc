@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.service.IEmployeService;
+import tn.esprit.autoloc.web.dto.EmployeDetailsDTO;
 
 import java.util.List;
 
@@ -81,5 +82,22 @@ public class EmployeRestController {
         return employeService.getAllEmployes().stream()
                 .filter(emp -> emp.getRole() == role)
                 .toList();
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les employés (DTO)", description = "Liste de EmployeDetailsDTO au lieu des entités Employe")
+    @ApiResponse(responseCode = "200", description = "Liste des EmployeDetailsDTO")
+    @GetMapping("/details")
+    public List<EmployeDetailsDTO> getAllDetails() {
+        return employeService.getDetailsEmployes();
+    }
+
+    @Operation(summary = "Détails d'un employé (DTO)", description = "Retourne un EmployeDetailsDTO au lieu de l'entité Employe")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public EmployeDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idEmploye) {
+        return employeService.getDetailsEmploye(idEmploye);
     }
 }

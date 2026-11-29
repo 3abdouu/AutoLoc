@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDetailsDTO;
 
 import java.util.List;
 
@@ -82,5 +83,22 @@ public class EquipementRestController {
         return equipementService.getAllEquipements().stream()
                 .filter(eq -> eq.getLibelle().toLowerCase().contains(libelle.toLowerCase()))
                 .toList();
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les équipements (DTO)", description = "Liste de EquipementDetailsDTO au lieu des entités Equipement")
+    @ApiResponse(responseCode = "200", description = "Liste des EquipementDetailsDTO")
+    @GetMapping("/details")
+    public List<EquipementDetailsDTO> getAllDetails() {
+        return equipementService.getDetailsEquipements();
+    }
+
+    @Operation(summary = "Détails d'un équipement (DTO)", description = "Retourne un EquipementDetailsDTO au lieu de l'entité Equipement")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public EquipementDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idEquipement) {
+        return equipementService.getDetailsEquipement(idEquipement);
     }
 }

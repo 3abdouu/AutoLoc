@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.ModePaiement;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.service.IPaiementService;
+import tn.esprit.autoloc.web.dto.PaiementDetailsDTO;
 
 import java.util.List;
 
@@ -51,5 +52,22 @@ public class PaiementRestController {
         return paiementService.getAllPaiements().stream()
                 .filter(p -> p.getModePaiement() == mode)
                 .toList();
+    }
+
+    // ---------------------------------------------------------------- DTO statique
+
+    @Operation(summary = "Lister les paiements (DTO)", description = "Liste de PaiementDetailsDTO au lieu des entités Paiement")
+    @ApiResponse(responseCode = "200", description = "Liste des PaiementDetailsDTO")
+    @GetMapping("/details")
+    public List<PaiementDetailsDTO> getAllDetails() {
+        return paiementService.getDetailsPaiements();
+    }
+
+    @Operation(summary = "Détails d'un paiement (DTO)", description = "Retourne un PaiementDetailsDTO au lieu de l'entité Paiement")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Détails trouvés"),
+            @ApiResponse(responseCode = "404", description = "Introuvable")})
+    @GetMapping("/{id}/details")
+    public PaiementDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idPaiement) {
+        return paiementService.getDetailsPaiement(idPaiement);
     }
 }

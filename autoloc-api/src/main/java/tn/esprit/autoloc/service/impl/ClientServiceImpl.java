@@ -8,8 +8,10 @@ import tn.esprit.autoloc.domain.TypeClient;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDetailsDTO;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -68,6 +70,35 @@ public class ClientServiceImpl implements IClientService {
     @Transactional(readOnly = true)
     public List<Client> getAllClients() {
         return clientRepository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDetailsDTO getDetailsClient(Long idClient) {
+        Client client = getClientById(idClient);
+
+        // Conversion Entité -> DTO
+        return convertToDto(client);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDetailsDTO> getDetailsClients() {
+        return getAllClients().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    private ClientDetailsDTO convertToDto(Client client) {
+        ClientDetailsDTO dto = new ClientDetailsDTO();
+        dto.setNomComplet(client.getPrenom() + " " + client.getNom());
+        dto.setEmail(client.getEmail());
+
+        // Changement de la date
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        dto.setDateInscription(client.getDateInscription().format(formatter));
+
+        return dto;
     }
 
     private void valider(Client client) {
