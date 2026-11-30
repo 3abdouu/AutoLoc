@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +27,7 @@ import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.dto.VehiculeDetailsDTO;
 
 import java.math.BigDecimal;
@@ -61,7 +63,7 @@ public class VehiculeRestController {
             @ApiResponse(responseCode = "409", description = "Immatriculation déjà utilisée")})
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule createVehicule(@RequestBody Vehicule vehicule) {
+    public Vehicule createVehicule(@Valid @RequestBody Vehicule vehicule) {
         return vehiculeService.createVehicule(vehicule);
     }
 
@@ -71,7 +73,7 @@ public class VehiculeRestController {
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     @PutMapping("/{id}")
     public Vehicule updateVehicule(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule,
-            @RequestBody Vehicule vehicule) {
+            @Valid @RequestBody Vehicule vehicule) {
         return vehiculeService.updateVehicule(idVehicule, vehicule);
     }
 
@@ -202,5 +204,53 @@ public class VehiculeRestController {
     @GetMapping("/{id}/details")
     public VehiculeDetailsDTO getDetails(@Parameter(description = "Identifiant") @PathVariable("id") Long idVehicule) {
         return vehiculeService.getDetailsVehicule(idVehicule);
+    }
+
+    // ---------------------------------------------------------------- DTO avec MapStruct
+
+    @Operation(summary = "Lister les véhicules (DTO MapStruct)", description = "Liste de VehiculeDTO générés par VehiculeMapper")
+    @ApiResponse(responseCode = "200", description = "Liste des VehiculeDTO")
+    @GetMapping("/dto")
+    public List<VehiculeDTO> getAllDto() {
+        return vehiculeService.getVehiculesDto();
+    }
+
+    @Operation(summary = "Consulter un véhicule (DTO MapStruct)", description = "Retourne un VehiculeDTO généré par VehiculeMapper")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
+    @GetMapping("/{id}/dto")
+    public VehiculeDTO getDto(@Parameter(description = "Identifiant du véhicule") @PathVariable("id") Long idVehicule) {
+        return vehiculeService.getVehiculeDto(idVehicule);
+    }
+
+    @Operation(summary = "Lister les véhicules d'une catégorie (DTO MapStruct)", description = "Liste de VehiculeDTO filtrée par catégorie")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "VehiculeDTO de la catégorie"),
+            @ApiResponse(responseCode = "400", description = "Catégorie inconnue")})
+    @GetMapping("/categorie/{categorie}/dto")
+    public List<VehiculeDTO> getDtoByCategorie(@Parameter(description = "CITADINE, BERLINE, SUV ou UTILITAIRE") @PathVariable CategorieVehicule categorie) {
+        return vehiculeService.getVehiculesDtoByCategorie(categorie);
+    }
+
+    @Operation(summary = "Véhicules d'une catégorie avec un tarif journalier entre min et max (DTO MapStruct)",
+            description = "ex. /vehicules/categorie/CITADINE/tarif/50/100/dto (bornes incluses)")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "VehiculeDTO correspondants"),
+            @ApiResponse(responseCode = "400", description = "Catégorie inconnue, montant négatif ou min > max")})
+    @GetMapping("/categorie/{categorie}/tarif/{min}/{max}/dto")
+    public List<VehiculeDTO> getDtoByCategorieAndTarifBetween(
+            @Parameter(description = "CITADINE, BERLINE, SUV ou UTILITAIRE") @PathVariable CategorieVehicule categorie,
+            @Parameter(description = "Tarif journalier minimum") @PathVariable BigDecimal min,
+            @Parameter(description = "Tarif journalier maximum") @PathVariable BigDecimal max) {
+        return vehiculeService.getVehiculesDtoByCategorieAndTarifBetween(categorie, min, max);
+    }
+
+    @Operation(summary = "Véhicules d'une catégorie appartenant à une agence (DTO MapStruct)",
+            description = "Nom de l'agence sans tenir compte des majuscules, ex. /vehicules/categorie/CITADINE/agence/autoloc tunis centre/dto")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "VehiculeDTO correspondants"),
+            @ApiResponse(responseCode = "400", description = "Catégorie inconnue")})
+    @GetMapping("/categorie/{categorie}/agence/{nomAgence}/dto")
+    public List<VehiculeDTO> getDtoByCategorieAndNomAgence(
+            @Parameter(description = "CITADINE, BERLINE, SUV ou UTILITAIRE") @PathVariable CategorieVehicule categorie,
+            @Parameter(description = "Nom de l'agence (majuscules ignorées)") @PathVariable String nomAgence) {
+        return vehiculeService.getVehiculesDtoByCategorieAndNomAgence(categorie, nomAgence);
     }
 }

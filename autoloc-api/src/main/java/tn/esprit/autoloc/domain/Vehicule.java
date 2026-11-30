@@ -3,6 +3,8 @@ package tn.esprit.autoloc.domain;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +27,8 @@ public class Vehicule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idVehicule;
 
+    @NotBlank(message = "L'immatriculation est obligatoire")
+    @Size(min = 3, max = 20, message = "L'immatriculation doit contenir entre 3 et 20 caractères")
     @Column(nullable = false, unique = true, length = 20)
     private String immatriculation;
 

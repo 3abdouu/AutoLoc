@@ -1,16 +1,20 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
+import java.util.stream.Collectors;
 
 /**
  * Traduit les exceptions levées par les services en réponses HTTP lisibles
@@ -31,6 +35,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErreurApi> requeteInvalide(IllegalArgumentException ex) {
         return erreur(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    // Bean Validation sur un @Valid @RequestBody (ex. @NotBlank / @Size sur Vehicule.immatriculation)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErreurApi> validationEchouee(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(e -> e.getField() + " : " + e.getDefaultMessage())
+                .collect(Collectors.joining(", "));
+        return erreur(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // Bean Validation déclenchée par Hibernate avant l'INSERT / UPDATE
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErreurApi> contrainteViolee(ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining(", "));
+        return erreur(HttpStatus.BAD_REQUEST, message);
     }
 
     // JSON mal formé, date hors format AAAA-MM-JJ, valeur d'énumération invalide...

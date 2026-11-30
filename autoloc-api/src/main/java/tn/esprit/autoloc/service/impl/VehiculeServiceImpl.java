@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -11,8 +12,11 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.dto.VehiculeDetailsDTO;
+import tn.esprit.autoloc.web.dto.VehiculeMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -23,6 +27,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IEquipementRepository equipementRepository;
     private final IAgenceRepository agenceRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
     @Transactional
@@ -167,5 +172,54 @@ public class VehiculeServiceImpl implements IVehiculeService {
                 .toList());
 
         return dto;
+    }
+
+    // ---------------------------------------------------------------- DTO avec MapStruct
+
+    @Override
+    @Transactional(readOnly = true)
+    public VehiculeDTO getVehiculeDto(Long idVehicule) {
+        Vehicule vehicule = getVehiculeById(idVehicule);
+
+        // Conversion Entité -> DTO faite par l'implémentation générée par MapStruct
+        return vehiculeMapper.toDto(vehicule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> getVehiculesDto() {
+        return getAllVehicules().stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> getVehiculesDtoByCategorie(CategorieVehicule categorie) {
+        return vehiculeRepository.findByCategorie(categorie).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> getVehiculesDtoByCategorieAndTarifBetween(CategorieVehicule categorie, BigDecimal min, BigDecimal max) {
+        Regles.positifOuNul(min, "min");
+        Regles.positifOuNul(max, "max");
+        if (min.compareTo(max) > 0) {
+            throw new IllegalArgumentException("Le tarif min (" + min + ") doit être inférieur ou égal au tarif max (" + max + ")");
+        }
+        return vehiculeRepository.findByCategorieAndTarifJournalierBetween(categorie, min, max).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> getVehiculesDtoByCategorieAndNomAgence(CategorieVehicule categorie, String nomAgence) {
+        Regles.texteObligatoire(nomAgence, "nomAgence");
+        return vehiculeRepository.findByCategorieAndAgence_NomIgnoreCase(categorie, nomAgence.trim()).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
     }
 }
